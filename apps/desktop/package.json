@@ -37,7 +37,7 @@
     ],
     "win": {
       "target": ["nsis"],
-      "icon": "build/icon.ico"
+      "artifactName": "game_fart-setup.${ext}"
     }
   }
 }

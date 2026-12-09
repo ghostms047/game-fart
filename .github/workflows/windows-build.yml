@@ -1,0 +1,176 @@
+name: Windows Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build Game Fart (Windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test
+
+      - name: Build desktop (main, preload, renderer)
+        run: npm run build -w @game-fart/desktop
+
+      - name: Build Chrome extension
+        run: npm run build -w @game-fart/extension
+
+      - name: Build Windows installer
+        run: npm run dist:win -w @game-fart/desktop
+
+      - name: Verify installer exists
+        shell: pwsh
+        run: |
+          $installer = "apps/desktop/release/game_fart-setup.exe"
+          if (-not (Test-Path $installer)) {
+            Write-Error "Installer not found: $installer"
+            Get-ChildItem -Path "apps/desktop/release" -Recurse -ErrorAction SilentlyContinue | ForEach-Object { Write-Host $_.FullName }
+            exit 1
+          }
+          $size = (Get-Item $installer).Length
+          Write-Host "Installer found: $installer ($size bytes)"
+
+      - name: Validate Chrome extension
+        run: node tools/validate-extension.mjs apps/extension/dist
+
+      - name: Verify manifest.json exists
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "apps/extension/dist/manifest.json")) {
+            Write-Error "manifest.json missing"
+            exit 1
+          }
+          Write-Host "manifest.json present"
+
+      - name: Stage release files
+        shell: pwsh
+        run: |
+          $stage = "release/Game-Fart-Windows"
+          if (Test-Path "release") { Remove-Item -Recurse -Force "release" }
+          New-Item -ItemType Directory -Force -Path "$stage/extension" | Out-Null
+          Copy-Item -Path "apps/desktop/release/game_fart-setup.exe" -Destination "$stage/game_fart-setup.exe"
+          Copy-Item -Path "apps/extension/dist/*" -Destination "$stage/extension" -Recurse -Force
+
+      - name: Write README.txt
+        shell: pwsh
+        run: |
+          $text = @"
+          Game Fart - Windows Package
+
+          1. Run "game_fart-setup.exe".
+          2. Finish the Game Fart installation.
+          3. Open Chrome.
+          4. Go to: chrome://extensions
+          5. Enable Developer Mode if the extension is not automatically registered.
+          6. Choose "Load unpacked".
+          7. Select the "extension" folder.
+          8. Open Game Fart.
+          9. Use the extension to analyze supported HTML5 games.
+
+          Note: Chrome's extension installation process may vary depending on how the extension is distributed.
+          "@
+          Set-Content -Path "release/Game-Fart-Windows/README.txt" -Value $text -Encoding UTF8
+
+      - name: Create ZIP
+        shell: pwsh
+        run: |
+          if (Test-Path "game_fart-windows.zip") { Remove-Item -Force "game_fart-windows.zip" }
+          Compress-Archive -Path "release/Game-Fart-Windows" -DestinationPath "game_fart-windows.zip" -Force
+          Write-Host "Created game_fart-windows.zip"
+
+      - name: Validate ZIP
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead("game_fart-windows.zip")
+          $entries = @($zip.Entries | ForEach-Object { $_.FullName })
+          $zip.Dispose()
+          Write-Host "ZIP entries:"
+          $entries | ForEach-Object { Write-Host "  $_" }
+          if (-not ($entries -contains "Game-Fart-Windows/game_fart-setup.exe")) {
+            throw "ZIP missing game_fart-setup.exe"
+          }
+          if (-not ($entries -contains "Game-Fart-Windows/extension/manifest.json")) {
+            throw "ZIP missing extension/manifest.json"
+          }
+          if (-not ($entries -contains "Game-Fart-Windows/README.txt")) {
+            throw "ZIP missing README.txt"
+          }
+          Write-Host "ZIP validation passed"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Game-Fart-Windows
+          path: game_fart-windows.zip
+          retention-days: 14
+
+      - name: Write job summary
+        shell: pwsh
+        run: |
+          $summary = @"
+          ## Game Fart Windows Build
+
+          Desktop installer:
+          game_fart-setup.exe
+
+          Chrome extension:
+          Built successfully
+
+          Package:
+          game_fart-windows.zip
+
+          Artifact:
+          Game-Fart-Windows
+          "@
+          Add-Content -Path $env:GITHUB_STEP_SUMMARY -Value $summary
+
+  release:
+    name: Create GitHub Release (tags)
+    needs: build-windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: Game-Fart-Windows
+          path: ./artifact
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ./artifact/game_fart-windows.zip
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
