@@ -1,0 +1,29 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "baseUrl": ".",
+    "paths": {
+      "@game-fart/shared": ["packages/shared/src/index.ts"],
+      "@game-fart/package-format": ["packages/package-format/src/index.ts"],
+      "@game-fart/analyzer": ["packages/analyzer/src/index.ts"],
+      "@game-fart/save-system": ["packages/save-system/src/index.ts"],
+      "@game-fart/native-messaging": ["packages/native-messaging/src/index.ts"],
+      "@game-fart/shortcut-manager": ["packages/shortcut-manager/src/index.ts"]
+    },
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": false,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "jsx": "react-jsx"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Game Fart",
+  "version": "0.1.0",
+  "description": "Analyze an HTML5 game page and send a real offline package to Game Fart Desktop.",
+  "permissions": ["activeTab", "nativeMessaging", "storage", "tabs", "scripting", "webRequest"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Game Fart - Analyze game"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  "minimum_chrome_version": "116"
+}

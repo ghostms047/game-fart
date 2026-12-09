@@ -1,0 +1,6 @@
+{
+  "levels": [
+    { "id": 1, "name": "Neon Alley", "speed": 1 },
+    { "id": 2, "name": "Rain Circuit", "speed": 1.4 }
+  ]
+}

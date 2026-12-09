@@ -1,0 +1,43 @@
+{
+  "name": "@game-fart/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game Fart Windows desktop application",
+  "main": "dist/main/index.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs && vite build --config vite.config.ts",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "electron .",
+    "dist:win": "electron-builder --win --x64"
+  },
+  "dependencies": {
+    "@game-fart/analyzer": "*",
+    "@game-fart/native-messaging": "*",
+    "@game-fart/package-format": "*",
+    "@game-fart/save-system": "*",
+    "@game-fart/shared": "*",
+    "@game-fart/shortcut-manager": "*",
+    "sql.js": "^1.12.0"
+  },
+  "build": {
+    "appId": "dev.gamefart.desktop",
+    "productName": "Game Fart",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../../node_modules/sql.js/dist/sql-wasm.wasm",
+        "to": "sql-wasm.wasm"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "build/icon.ico"
+    }
+  }
+}

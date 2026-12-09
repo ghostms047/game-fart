@@ -1,0 +1,17 @@
+{
+  "name": "@game-fart/extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Game Fart Chrome extension",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@game-fart/analyzer": "*",
+    "@game-fart/package-format": "*",
+    "@game-fart/shared": "*"
+  }
+}

@@ -1,0 +1,9 @@
+body {
+  margin: 0;
+  background: #05070a url('assets/nebula.png') center / cover no-repeat;
+}
+
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}

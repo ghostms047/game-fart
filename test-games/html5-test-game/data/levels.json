@@ -1,0 +1,7 @@
+[
+  { "name": "Green Hills", "coins": 10 },
+  { "name": "Old Forest", "coins": 25 },
+  { "name": "Stone Pass", "coins": 40 },
+  { "name": "High Ridge", "coins": 60 },
+  { "name": "Night Marsh", "coins": 80 }
+]

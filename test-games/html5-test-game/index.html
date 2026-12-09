@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Game Fart Test Game</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Game Fart Test Game</h1>
+      <p class="sub">Canvas, WebGL, localStorage and IndexedDB in one small game.</p>
+    </header>
+
+    <main>
+      <section class="stage">
+        <canvas id="game" width="640" height="360" aria-label="Game canvas"></canvas>
+        <canvas id="gl" width="640" height="360" aria-hidden="true"></canvas>
+        <div id="hud" class="hud">
+          <span>Coins: <strong id="coins">0</strong></span>
+          <span>Level: <strong id="level">1</strong></span>
+          <span id="level-name" class="level-name"></span>
+        </div>
+        <div id="toast" class="toast" role="status"></div>
+      </section>
+
+      <aside class="panel">
+        <h2>Inventory</h2>
+        <ul id="inventory"></ul>
+
+        <h2>Settings</h2>
+        <label>Volume <input id="volume" type="range" min="0" max="100" value="60" /></label>
+        <label>Theme
+          <select id="theme">
+            <option value="forest">Forest</option>
+            <option value="dusk">Dusk</option>
+            <option value="ice">Ice</option>
+          </select>
+        </label>
+
+        <div class="buttons">
+          <button id="collect" type="button">Collect coin</button>
+          <button id="level-up" type="button">Level up</button>
+          <button id="add-sword" type="button">Add sword</button>
+          <button id="add-potion" type="button">Add potion</button>
+          <button id="reset" type="button" class="danger">Reset save</button>
+        </div>
+        <p class="storage" id="storage-status">Storage: waiting…</p>
+        <p class="hint">Move with arrows or WASD. Walk into the coin to collect it.</p>
+      </aside>
+    </main>
+
+    <script src="game.js"></script>
+  </body>
+</html>
